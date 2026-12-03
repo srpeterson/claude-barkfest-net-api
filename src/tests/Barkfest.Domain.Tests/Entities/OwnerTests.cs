@@ -13,7 +13,7 @@ public class OwnerTests
     [Fact]
     public void SetDisplayName_When_Valid_Sets_TrimmedDisplayName()
     {
-        var owner = new Owner();
+        var owner = new OwnerBuilder().Build();
 
         owner.SetDisplayName("  FurParent  ");
 
@@ -23,7 +23,7 @@ public class OwnerTests
     [Fact]
     public void SetDisplayName_When_AtMaxLength_Sets_DisplayName()
     {
-        var owner = new Owner();
+        var owner = new OwnerBuilder().Build();
         var name = new string('x', Owner.DisplayNameMaxLength);
 
         owner.SetDisplayName(name);
@@ -34,7 +34,7 @@ public class OwnerTests
     [Fact]
     public void SetDisplayName_When_Null_Clears_DisplayName()
     {
-        var owner = new Owner();
+        var owner = new OwnerBuilder().Build();
         owner.SetDisplayName("FurParent");
 
         owner.SetDisplayName(null);
@@ -45,7 +45,7 @@ public class OwnerTests
     [Fact]
     public void SetDisplayName_When_Whitespace_Clears_DisplayName()
     {
-        var owner = new Owner();
+        var owner = new OwnerBuilder().Build();
         owner.SetDisplayName("FurParent");
 
         owner.SetDisplayName("   ");
@@ -56,7 +56,7 @@ public class OwnerTests
     [Fact]
     public void SetDisplayName_When_ExceedsMaxLength_Throws_DomainException()
     {
-        var owner = new Owner();
+        var owner = new OwnerBuilder().Build();
         var longName = new string('x', Owner.DisplayNameMaxLength + 1);
 
         Should.Throw<DomainException>(() => owner.SetDisplayName(longName))
@@ -69,7 +69,7 @@ public class OwnerTests
     [InlineData("COOLPETDAD")]
     public void SetDisplayName_When_Provided_Sets_NormalizedFormStrippedAndLowercased(string input)
     {
-        var owner = new Owner();
+        var owner = new OwnerBuilder().Build();
 
         owner.SetDisplayName(input);
 
@@ -79,7 +79,7 @@ public class OwnerTests
     [Fact]
     public void SetDisplayName_When_Null_Clears_DisplayNameNormalized()
     {
-        var owner = new Owner();
+        var owner = new OwnerBuilder().Build();
         owner.SetDisplayName("FurParent");
 
         owner.SetDisplayName(null);
@@ -94,7 +94,7 @@ public class OwnerTests
     [Fact]
     public void SetUsername_When_UsernameIsValid_Sets_TrimmedUsername()
     {
-        var owner = new Owner();
+        var owner = new OwnerBuilder().Build();
 
         owner.SetUsername("  JohnDoe  ");
 
@@ -104,7 +104,7 @@ public class OwnerTests
     [Fact]
     public void SetUsername_When_UsernamePreservesCase()
     {
-        var owner = new Owner();
+        var owner = new OwnerBuilder().Build();
 
         owner.SetUsername("JohnDoe");
 
@@ -116,7 +116,7 @@ public class OwnerTests
     [InlineData("   ")]
     public void SetUsername_When_EmptyOrWhitespace_Throws_DomainException(string username)
     {
-        var owner = new Owner();
+        var owner = new OwnerBuilder().Build();
 
         Should.Throw<DomainException>(() => owner.SetUsername(username))
             .Message.ShouldBe("Username is required.");
@@ -125,7 +125,7 @@ public class OwnerTests
     [Fact]
     public void SetUsername_When_ExceedsMaxLength_Throws_DomainException()
     {
-        var owner = new Owner();
+        var owner = new OwnerBuilder().Build();
         var longUsername = new string('a', AccountConstraints.UsernameMaxLength + 1);
 
         Should.Throw<DomainException>(() => owner.SetUsername(longUsername))
@@ -139,7 +139,7 @@ public class OwnerTests
     [Fact]
     public void SetFirstName_When_NameIsValid_Sets_TrimmedFirstName()
     {
-        var owner = new Owner();
+        var owner = new OwnerBuilder().Build();
 
         owner.SetFirstName("  Alice  ");
 
@@ -151,7 +151,7 @@ public class OwnerTests
     [InlineData("   ")]
     public void SetFirstName_When_EmptyOrWhitespace_Throws_DomainException(string name)
     {
-        var owner = new Owner();
+        var owner = new OwnerBuilder().Build();
 
         Should.Throw<DomainException>(() => owner.SetFirstName(name))
             .Message.ShouldBe("First name is required.");
@@ -160,7 +160,7 @@ public class OwnerTests
     [Fact]
     public void SetFirstName_When_ExceedsMaxLength_Throws_DomainException()
     {
-        var owner = new Owner();
+        var owner = new OwnerBuilder().Build();
         var longName = new string('A', Owner.FirstNameMaxLength + 1);
 
         Should.Throw<DomainException>(() => owner.SetFirstName(longName))
@@ -174,7 +174,7 @@ public class OwnerTests
     [Fact]
     public void SetLastName_When_NameIsValid_Sets_TrimmedLastName()
     {
-        var owner = new Owner();
+        var owner = new OwnerBuilder().Build();
 
         owner.SetLastName("  Smith  ");
 
@@ -186,7 +186,7 @@ public class OwnerTests
     [InlineData("   ")]
     public void SetLastName_When_EmptyOrWhitespace_Throws_DomainException(string name)
     {
-        var owner = new Owner();
+        var owner = new OwnerBuilder().Build();
 
         Should.Throw<DomainException>(() => owner.SetLastName(name))
             .Message.ShouldBe("Last name is required.");
@@ -195,7 +195,7 @@ public class OwnerTests
     [Fact]
     public void SetLastName_When_ExceedsMaxLength_Throws_DomainException()
     {
-        var owner = new Owner();
+        var owner = new OwnerBuilder().Build();
         var longName = new string('B', Owner.LastNameMaxLength + 1);
 
         Should.Throw<DomainException>(() => owner.SetLastName(longName))
@@ -209,7 +209,7 @@ public class OwnerTests
     [Fact]
     public void SetEmail_When_EmailIsValid_Sets_NormalizedLowercaseEmail()
     {
-        var owner = new Owner();
+        var owner = new OwnerBuilder().Build();
 
         owner.SetEmail("  Alice@Example.COM  ");
 
@@ -221,7 +221,7 @@ public class OwnerTests
     [InlineData("   ")]
     public void SetEmail_When_EmptyOrWhitespace_Throws_DomainException(string email)
     {
-        var owner = new Owner();
+        var owner = new OwnerBuilder().Build();
 
         Should.Throw<DomainException>(() => owner.SetEmail(email))
             .Message.ShouldBe("Email is required.");
@@ -230,7 +230,7 @@ public class OwnerTests
     [Fact]
     public void SetEmail_When_ExceedsMaxLength_Throws_DomainException()
     {
-        var owner = new Owner();
+        var owner = new OwnerBuilder().Build();
         var longLocal = new string('a', AccountConstraints.EmailMaxLength) + "@b.com";
 
         Should.Throw<DomainException>(() => owner.SetEmail(longLocal))
@@ -240,7 +240,7 @@ public class OwnerTests
     [Fact]
     public void SetEmail_When_ContainsSpace_Throws_DomainException()
     {
-        var owner = new Owner();
+        var owner = new OwnerBuilder().Build();
 
         Should.Throw<DomainException>(() => owner.SetEmail("alice smith@example.com"))
             .Message.ShouldBe("Email must be a valid email address.");
@@ -249,7 +249,7 @@ public class OwnerTests
     [Fact]
     public void SetEmail_When_MissingAtSign_Throws_DomainException()
     {
-        var owner = new Owner();
+        var owner = new OwnerBuilder().Build();
 
         Should.Throw<DomainException>(() => owner.SetEmail("aliceexample.com"))
             .Message.ShouldBe("Email must be a valid email address.");
@@ -258,7 +258,7 @@ public class OwnerTests
     [Fact]
     public void SetEmail_When_EmailStartsWithAtSymbol_Throws_DomainException()
     {
-        var owner = new Owner();
+        var owner = new OwnerBuilder().Build();
 
         Should.Throw<DomainException>(() => owner.SetEmail("@example.com"))
             .Message.ShouldBe("Email must be a valid email address.");
@@ -267,7 +267,7 @@ public class OwnerTests
     [Fact]
     public void SetEmail_When_MissingDomain_Throws_DomainException()
     {
-        var owner = new Owner();
+        var owner = new OwnerBuilder().Build();
 
         Should.Throw<DomainException>(() => owner.SetEmail("alice@"))
             .Message.ShouldBe("Email must be a valid email address.");
@@ -276,7 +276,7 @@ public class OwnerTests
     [Fact]
     public void SetEmail_When_DomainHasNoDot_Throws_DomainException()
     {
-        var owner = new Owner();
+        var owner = new OwnerBuilder().Build();
 
         Should.Throw<DomainException>(() => owner.SetEmail("alice@examplecom"))
             .Message.ShouldBe("Email must be a valid email address.");
@@ -285,7 +285,7 @@ public class OwnerTests
     [Fact]
     public void SetEmail_When_DomainEndsWithDot_Throws_DomainException()
     {
-        var owner = new Owner();
+        var owner = new OwnerBuilder().Build();
 
         Should.Throw<DomainException>(() => owner.SetEmail("alice@example."))
             .Message.ShouldBe("Email must be a valid email address.");
@@ -301,7 +301,7 @@ public class OwnerTests
     [InlineData("+33612345678")]
     public void SetPhoneNumber_When_ValidE164_Sets_PhoneNumber(string phoneNumber)
     {
-        var owner = new Owner();
+        var owner = new OwnerBuilder().Build();
 
         owner.SetPhoneNumber(phoneNumber);
 
@@ -311,7 +311,7 @@ public class OwnerTests
     [Fact]
     public void SetPhoneNumber_When_ValidE164WithWhitespace_Trims_AndSets()
     {
-        var owner = new Owner();
+        var owner = new OwnerBuilder().Build();
 
         owner.SetPhoneNumber("  +15555550100  ");
 
@@ -321,7 +321,7 @@ public class OwnerTests
     [Fact]
     public void SetPhoneNumber_When_ExceedsMaxLength_Throws_DomainException()
     {
-        var owner = new Owner();
+        var owner = new OwnerBuilder().Build();
         var longNumber = "+" + new string('1', E164PhoneNumber.MaxLength);
 
         var act = () => owner.SetPhoneNumber(longNumber);
@@ -337,7 +337,7 @@ public class OwnerTests
     [InlineData("555.555.0100")]
     public void SetPhoneNumber_When_NotE164Format_Throws_DomainException(string phoneNumber)
     {
-        var owner = new Owner();
+        var owner = new OwnerBuilder().Build();
 
         var act = () => owner.SetPhoneNumber(phoneNumber);
 
@@ -347,7 +347,7 @@ public class OwnerTests
     [Fact]
     public void SetPhoneNumber_When_Null_Sets_Null()
     {
-        var owner = new Owner();
+        var owner = new OwnerBuilder().Build();
         owner.SetPhoneNumber("+15555550100");
 
         owner.SetPhoneNumber(null);
@@ -358,7 +358,7 @@ public class OwnerTests
     [Fact]
     public void SetPhoneNumber_When_Empty_Sets_Null()
     {
-        var owner = new Owner();
+        var owner = new OwnerBuilder().Build();
         owner.SetPhoneNumber("+15555550100");
 
         owner.SetPhoneNumber("   ");
@@ -373,7 +373,7 @@ public class OwnerTests
     [Fact]
     public void SetProfileImage_When_ArgsAreValid_Sets_ProfileImage()
     {
-        var owner = new Owner();
+        var owner = new OwnerBuilder().Build();
 
         owner.SetProfileImage("owners/abc/profile.jpg", "image/jpeg");
 
@@ -385,7 +385,7 @@ public class OwnerTests
     [Fact]
     public void RemoveProfileImage_When_ImageIsSet_Clears_ProfileImage()
     {
-        var owner = new Owner();
+        var owner = new OwnerBuilder().Build();
         owner.SetProfileImage("owners/abc/profile.jpg", "image/jpeg");
 
         owner.RemoveProfileImage();
@@ -400,7 +400,7 @@ public class OwnerTests
     [Fact]
     public void NewOwner_When_Instantiated_Returns_IsEmailVerifiedFalse()
     {
-        var owner = new Owner();
+        var owner = new OwnerBuilder().Build();
 
         owner.IsEmailVerified.ShouldBeFalse();
     }
@@ -408,7 +408,7 @@ public class OwnerTests
     [Fact]
     public void SetVerificationToken_When_TokenIsValid_Sets_VerificationToken()
     {
-        var owner = new Owner();
+        var owner = new OwnerBuilder().Build();
 
         owner.SetVerificationToken("abc123token");
 
@@ -418,7 +418,7 @@ public class OwnerTests
     [Fact]
     public void SetVerificationToken_When_TokenHasWhitespace_Trims_AndSets()
     {
-        var owner = new Owner();
+        var owner = new OwnerBuilder().Build();
 
         owner.SetVerificationToken("  abc123token  ");
 
@@ -430,7 +430,7 @@ public class OwnerTests
     [InlineData("   ")]
     public void SetVerificationToken_When_EmptyOrWhitespace_Throws_DomainException(string token)
     {
-        var owner = new Owner();
+        var owner = new OwnerBuilder().Build();
 
         Should.Throw<DomainException>(() => owner.SetVerificationToken(token))
             .Message.ShouldBe("Verification token is required.");
@@ -439,7 +439,7 @@ public class OwnerTests
     [Fact]
     public void MarkEmailVerified_When_Called_Sets_IsEmailVerifiedTrue()
     {
-        var owner = new Owner();
+        var owner = new OwnerBuilder().Build();
         owner.SetVerificationToken("abc123token");
 
         owner.MarkEmailVerified();
@@ -450,7 +450,7 @@ public class OwnerTests
     [Fact]
     public void MarkEmailVerified_When_Called_Clears_VerificationToken()
     {
-        var owner = new Owner();
+        var owner = new OwnerBuilder().Build();
         owner.SetVerificationToken("abc123token");
 
         owner.MarkEmailVerified();
@@ -465,7 +465,7 @@ public class OwnerTests
     [Fact]
     public void SetIsActive_When_SetToFalse_Sets_IsActiveFalse()
     {
-        var owner = new Owner();
+        var owner = new OwnerBuilder().Build();
 
         owner.SetIsActive(false);
 
@@ -475,7 +475,7 @@ public class OwnerTests
     [Fact]
     public void SetIsActive_When_SetToTrue_Sets_IsActiveTrue()
     {
-        var owner = new Owner();
+        var owner = new OwnerBuilder().Build();
         owner.SetIsActive(false);
 
         owner.SetIsActive(true);
@@ -486,7 +486,7 @@ public class OwnerTests
     [Fact]
     public void NewOwner_When_Instantiated_Returns_IsActiveTrue()
     {
-        var owner = new Owner();
+        var owner = new OwnerBuilder().Build();
 
         owner.IsActive.ShouldBeTrue();
     }
@@ -498,7 +498,7 @@ public class OwnerTests
     [Fact]
     public void SetIsVisible_When_SetToFalse_Sets_IsVisibleFalse()
     {
-        var owner = new Owner();
+        var owner = new OwnerBuilder().Build();
 
         owner.SetIsVisible(false);
 
@@ -508,7 +508,7 @@ public class OwnerTests
     [Fact]
     public void SetIsVisible_When_SetToTrue_Sets_IsVisibleTrue()
     {
-        var owner = new Owner();
+        var owner = new OwnerBuilder().Build();
         owner.SetIsVisible(false);
 
         owner.SetIsVisible(true);
@@ -519,7 +519,7 @@ public class OwnerTests
     [Fact]
     public void NewOwner_When_Instantiated_Returns_IsVisibleTrue()
     {
-        var owner = new Owner();
+        var owner = new OwnerBuilder().Build();
 
         owner.IsVisible.ShouldBeTrue();
     }
@@ -531,7 +531,7 @@ public class OwnerTests
     [Fact]
     public void NewOwner_When_Instantiated_Returns_NonEmptyId()
     {
-        var owner = new Owner();
+        var owner = new OwnerBuilder().Build();
 
         owner.Id.ShouldNotBe(Guid.Empty);
     }
@@ -541,7 +541,7 @@ public class OwnerTests
     {
         var before = DateTime.UtcNow;
 
-        var owner = new Owner();
+        var owner = new OwnerBuilder().Build();
 
         owner.CreatedAt.ShouldBeGreaterThanOrEqualTo(before);
         owner.CreatedAt.ShouldBeLessThanOrEqualTo(DateTime.UtcNow);

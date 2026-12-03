@@ -31,6 +31,8 @@ public class Owner
 
     private readonly List<Pet> _pets = [];
 
+    private Owner() { }
+
     public void SetUsername(string username)
     {
         if (string.IsNullOrWhiteSpace(username))

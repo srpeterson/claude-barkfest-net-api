@@ -130,11 +130,6 @@ public class OwnerRepositoryTests(DatabaseFixture fixture)
 
     private static Owner BuildOwner(string username, string firstName, string lastName, string email)
     {
-        var owner = new Owner();
-        owner.SetUsername(username);
-        owner.SetFirstName(firstName);
-        owner.SetLastName(lastName);
-        owner.SetEmail(email);
-        return owner;
+        return Owner.Create(username, firstName, lastName, email, "hashed-password");
     }
 }

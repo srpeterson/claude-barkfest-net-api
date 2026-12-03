@@ -119,9 +119,7 @@ public class PetRepositoryTests(DatabaseFixture fixture)
     {
         var (owner, _) = await SeedOwner();
         var pet = BuildPet(owner.Id, "Daisy", PetType.Dog);
-        var image = new PetImage();
-        image.SetImage("pets/abc/gallery/photo.jpg", "image/jpeg");
-        image.SetDisplayOrder(0);
+        var image = PetImage.Create("pets/abc/gallery/photo.jpg", "image/jpeg", 0);
         pet.AddImage(image);
         await _petRepository.AddAsync(pet);
         await _context.SaveChangesAsync();
@@ -137,9 +135,7 @@ public class PetRepositoryTests(DatabaseFixture fixture)
     {
         var (owner, _) = await SeedOwner();
         var pet = BuildPet(owner.Id, "Daisy", PetType.Dog);
-        var image = new PetImage();
-        image.SetImage("pets/abc/gallery/photo.jpg", "image/jpeg");
-        image.SetDisplayOrder(0);
+        var image = PetImage.Create("pets/abc/gallery/photo.jpg", "image/jpeg", 0);
         pet.AddImage(image);
         await _petRepository.AddAsync(pet);
         await _context.SaveChangesAsync();
@@ -225,11 +221,7 @@ public class PetRepositoryTests(DatabaseFixture fixture)
     private async Task<(Owner owner, OwnerRepository repo)> SeedOwner(string email = "owner@example.com")
     {
         var ownerRepo = new OwnerRepository(_context);
-        var owner = new Owner();
-        owner.SetUsername($"u{Guid.NewGuid():N}");
-        owner.SetFirstName("Test");
-        owner.SetLastName("Owner");
-        owner.SetEmail(email);
+        var owner = Owner.Create($"u{Guid.NewGuid():N}", "Test", "Owner", email, "hashed-password");
         await ownerRepo.AddAsync(owner);
         await _context.SaveChangesAsync();
         return (owner, ownerRepo);

@@ -13,7 +13,7 @@ public class AdministratorTests
     [Fact]
     public void SetEmail_When_EmailIsValid_Sets_NormalizedLowercaseEmail()
     {
-        var administrator = new Administrator();
+        var administrator = new AdministratorBuilder().Build();
 
         administrator.SetEmail("  Admin@Barkfest.DEV  ");
 
@@ -25,7 +25,7 @@ public class AdministratorTests
     [InlineData("   ")]
     public void SetEmail_When_EmptyOrWhitespace_Throws_DomainException(string email)
     {
-        var administrator = new Administrator();
+        var administrator = new AdministratorBuilder().Build();
 
         Should.Throw<DomainException>(() => administrator.SetEmail(email))
             .Message.ShouldBe("Email is required.");
@@ -34,7 +34,7 @@ public class AdministratorTests
     [Fact]
     public void SetEmail_When_ExceedsMaxLength_Throws_DomainException()
     {
-        var administrator = new Administrator();
+        var administrator = new AdministratorBuilder().Build();
         var longLocal = new string('a', AccountConstraints.EmailMaxLength) + "@b.com";
 
         Should.Throw<DomainException>(() => administrator.SetEmail(longLocal))
@@ -44,7 +44,7 @@ public class AdministratorTests
     [Fact]
     public void SetEmail_When_ContainsSpace_Throws_DomainException()
     {
-        var administrator = new Administrator();
+        var administrator = new AdministratorBuilder().Build();
 
         Should.Throw<DomainException>(() => administrator.SetEmail("admin user@barkfest.dev"))
             .Message.ShouldBe("Email must be a valid email address.");
@@ -53,7 +53,7 @@ public class AdministratorTests
     [Fact]
     public void SetEmail_When_MissingAtSign_Throws_DomainException()
     {
-        var administrator = new Administrator();
+        var administrator = new AdministratorBuilder().Build();
 
         Should.Throw<DomainException>(() => administrator.SetEmail("adminbarkfest.dev"))
             .Message.ShouldBe("Email must be a valid email address.");
@@ -66,7 +66,7 @@ public class AdministratorTests
     [Fact]
     public void SetPasswordHash_When_HashIsValid_Sets_PasswordHash()
     {
-        var administrator = new Administrator();
+        var administrator = new AdministratorBuilder().Build();
 
         administrator.SetPasswordHash("$2a$11$hashedvalue");
 
@@ -78,7 +78,7 @@ public class AdministratorTests
     [InlineData("   ")]
     public void SetPasswordHash_When_EmptyOrWhitespace_Throws_DomainException(string hash)
     {
-        var administrator = new Administrator();
+        var administrator = new AdministratorBuilder().Build();
 
         Should.Throw<DomainException>(() => administrator.SetPasswordHash(hash))
             .Message.ShouldBe("Password hash is required.");
@@ -91,7 +91,7 @@ public class AdministratorTests
     [Fact]
     public void NewAdministrator_When_Instantiated_Returns_NonEmptyId()
     {
-        var administrator = new Administrator();
+        var administrator = new AdministratorBuilder().Build();
 
         administrator.Id.ShouldNotBe(Guid.Empty);
     }
@@ -101,7 +101,7 @@ public class AdministratorTests
     {
         var before = DateTime.UtcNow;
 
-        var administrator = new Administrator();
+        var administrator = new AdministratorBuilder().Build();
 
         administrator.CreatedAt.ShouldBeGreaterThanOrEqualTo(before);
         administrator.CreatedAt.ShouldBeLessThanOrEqualTo(DateTime.UtcNow);

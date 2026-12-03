@@ -56,10 +56,11 @@ public class CreateAdministratorCommandHandlerTests
     public async Task Handle_When_UsernameAlreadyInUse_Throws_DomainException()
     {
         _currentUserService.IsAdmin.Returns(true);
-        var existing = new Administrator();
-        existing.SetUsername("takenuser");
-        existing.SetEmail("existing@barkfest.dev");
-        existing.SetPasswordHash("$2a$11$hash");
+        var existing = new AdministratorBuilder()
+            .WithUsername("takenuser")
+            .WithEmail("existing@barkfest.dev")
+            .WithPasswordHash("$2a$11$hash")
+            .Build();
         _administratorRepository.GetByUsernameAsync("takenuser", CancellationToken.None).Returns(existing);
 
         var result = await _createAdministratorCommandHandler.Handle(
@@ -74,10 +75,11 @@ public class CreateAdministratorCommandHandlerTests
     {
         _currentUserService.IsAdmin.Returns(true);
         _administratorRepository.GetByUsernameAsync("newadmin", CancellationToken.None).Returns((Administrator?)null);
-        var existing = new Administrator();
-        existing.SetUsername("otheradmin");
-        existing.SetEmail("existing@barkfest.dev");
-        existing.SetPasswordHash("$2a$11$hash");
+        var existing = new AdministratorBuilder()
+            .WithUsername("otheradmin")
+            .WithEmail("existing@barkfest.dev")
+            .WithPasswordHash("$2a$11$hash")
+            .Build();
         _administratorRepository.GetByEmailAsync("existing@barkfest.dev", CancellationToken.None).Returns(existing);
 
         var result = await _createAdministratorCommandHandler.Handle(

@@ -138,8 +138,10 @@ setter calls. The setters remain as the validation layer for *mutation* (update
 handlers). `Create()` delegates to the setters, so all validation has a single
 source of truth.
 
-The one exception is EF Core reconstruction: the parameterless constructor stays
-accessible so EF Core can materialise entities from database rows.
+Every entity's only constructor is a **private** parameterless one, so `Create()` is the
+only way to construct a new entity from outside the class - tests included. EF Core still
+uses the private constructor to materialise entities from database rows. Never widen it
+to `public` or `internal`.
 
 ---
 
@@ -569,6 +571,7 @@ builder classes are available without an explicit `using` in every test file.
 | `OwnerBuilder` | `FirstName="Test"`, `LastName="Owner"`, unique email |
 | `PetBuilder` | `OwnerId=NewGuid`, `Name="Buddy"`, `PetType=Dog`, `BreedValue=DogBreed.Beagle.Value` |
 | `PetImageBuilder` | `BlobName="pets/test/gallery/photo.jpg"`, `ContentType="image/jpeg"`, `DisplayOrder=0` |
+| `AdministratorBuilder` | `Name="Test Administrator"`, unique username and email, valid phone number |
 
 **Rules:**
 - Never write private `BuildXxx()` helper methods in test classes - use the shared builders
@@ -584,9 +587,9 @@ builder classes are available without an explicit `using` in every test file.
       new PetBuilder().WithOwner(owner).WithName("Daisy").Build()
   };
   ```
-- Exception: `Domain.Tests` setter tests that need a bare entity (no defaults applied)
-  may still use `new Pet(Guid.NewGuid())` directly - builders set domain defaults which
-  can mask failures in property-setter tests
+- Setter tests start from a built entity, so they must assign a value that **differs** from
+  the builder default - otherwise the test passes even if the setter does nothing
+- `Persistence.Tests` does not reference `Tests.Common`; it calls the `Create()` factories
 
 ### Validator Tests - NSubstitute Limitations
 - Never mock `IValidator<T>` with NSubstitute - FluentValidation is strong-named and

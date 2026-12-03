@@ -220,11 +220,7 @@ public class BrowseRepositoryTests(DatabaseFixture fixture)
     private async Task<Owner> SeedOwnerAsync()
     {
         var ownerRepo = new OwnerRepository(_context);
-        var owner = new Owner();
-        owner.SetUsername($"u{Guid.NewGuid():N}");
-        owner.SetFirstName("Test");
-        owner.SetLastName("Owner");
-        owner.SetEmail($"browse-{Guid.NewGuid():N}@example.com");
+        var owner = Owner.Create($"u{Guid.NewGuid():N}", "Test", "Owner", $"browse-{Guid.NewGuid():N}@example.com", "hashed-password");
         await ownerRepo.AddAsync(owner);
         await _context.SaveChangesAsync();
         return owner;
@@ -246,9 +242,7 @@ public class BrowseRepositoryTests(DatabaseFixture fixture)
 
     private static PetImage BuildImage(string blobName, bool isFeatured)
     {
-        var image = new PetImage();
-        image.SetImage(blobName, "image/jpeg");
-        image.SetDisplayOrder(0);
+        var image = PetImage.Create(blobName, "image/jpeg", 0);
         if (!isFeatured) image.UnsetAsFeatured();
         return image;
     }

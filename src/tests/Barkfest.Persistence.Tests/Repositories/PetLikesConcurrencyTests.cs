@@ -49,11 +49,7 @@ public class PetLikesConcurrencyTests(DatabaseFixture fixture) : IClassFixture<D
     {
         await using var seed = fixture.CreateContext();
 
-        var owner = new Owner();
-        owner.SetUsername($"u{Guid.NewGuid():N}");
-        owner.SetFirstName("Test");
-        owner.SetLastName("Owner");
-        owner.SetEmail($"{Guid.NewGuid():N}@example.com");
+        var owner = Owner.Create($"u{Guid.NewGuid():N}", "Test", "Owner", $"{Guid.NewGuid():N}@example.com", "hashed-password");
 
         var pet = Pet.Create(owner.Id, "Buddy", PetType.Dog, DogBreed.Beagle.Value);
 

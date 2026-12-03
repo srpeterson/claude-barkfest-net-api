@@ -118,12 +118,6 @@ public class AdministratorRepositoryTests(DatabaseFixture fixture)
 
     private static Administrator BuildAdministrator(string username, string email)
     {
-        var administrator = new Administrator();
-        administrator.SetUsername(username);
-        administrator.SetName("Test Administrator");
-        administrator.SetEmail(email);
-        administrator.SetPhoneNumber("+15555550100");
-        administrator.SetPasswordHash("$2a$11$somehash");
-        return administrator;
+        return Administrator.Create(username, "Test Administrator", email, "+15555550100", "$2a$11$somehash");
     }
 }

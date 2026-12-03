@@ -22,10 +22,11 @@ public class AdminLoginCommandHandlerTests
     [Fact]
     public async Task Handle_When_CredentialsAreValid_Returns_AuthTokenDto()
     {
-        var administrator = new Administrator();
-        administrator.SetUsername("admin");
-        administrator.SetEmail("admin@barkfest.dev");
-        administrator.SetPasswordHash("$2a$11$hash");
+        var administrator = new AdministratorBuilder()
+            .WithUsername("admin")
+            .WithEmail("admin@barkfest.dev")
+            .WithPasswordHash("$2a$11$hash")
+            .Build();
         _administratorRepository.GetByUsernameAsync("admin", CancellationToken.None).Returns(administrator);
         _passwordHasher.Verify("secretpass", administrator.PasswordHash).Returns(true);
         _jwtTokenService.GenerateAdminToken(administrator).Returns("admin-jwt-token");
@@ -54,10 +55,11 @@ public class AdminLoginCommandHandlerTests
     [Fact]
     public async Task Handle_When_PasswordIsWrong_Returns_NotFoundError()
     {
-        var administrator = new Administrator();
-        administrator.SetUsername("admin");
-        administrator.SetEmail("admin@barkfest.dev");
-        administrator.SetPasswordHash("$2a$11$hash");
+        var administrator = new AdministratorBuilder()
+            .WithUsername("admin")
+            .WithEmail("admin@barkfest.dev")
+            .WithPasswordHash("$2a$11$hash")
+            .Build();
         _administratorRepository.GetByUsernameAsync("admin", CancellationToken.None).Returns(administrator);
         _passwordHasher.Verify("wrongpass", administrator.PasswordHash).Returns(false);
 
