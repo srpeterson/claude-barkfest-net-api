@@ -23,19 +23,21 @@ public class GetAllAdministratorsQueryHandlerTests
     [Fact]
     public async Task Handle_When_AdministratorsExist_Returns_AllAdministratorsMappedToDtos()
     {
-        var admin1 = new Administrator();
-        admin1.SetUsername("alice");
-        admin1.SetName("Alice Adams");
-        admin1.SetEmail("alice@barkfest.dev");
-        admin1.SetPhoneNumber("+15555550101");
-        admin1.SetPasswordHash("hash1");
+        var admin1 = new AdministratorBuilder()
+            .WithUsername("alice")
+            .WithName("Alice Adams")
+            .WithEmail("alice@barkfest.dev")
+            .WithPhoneNumber("+15555550101")
+            .WithPasswordHash("hash1")
+            .Build();
 
-        var admin2 = new Administrator();
-        admin2.SetUsername("bob");
-        admin2.SetName("Bob Baker");
-        admin2.SetEmail("bob@barkfest.dev");
-        admin2.SetPhoneNumber("+15555550102");
-        admin2.SetPasswordHash("hash2");
+        var admin2 = new AdministratorBuilder()
+            .WithUsername("bob")
+            .WithName("Bob Baker")
+            .WithEmail("bob@barkfest.dev")
+            .WithPhoneNumber("+15555550102")
+            .WithPasswordHash("hash2")
+            .Build();
 
         _administratorRepository.GetAllAsync(CancellationToken.None).Returns([admin1, admin2]);
 

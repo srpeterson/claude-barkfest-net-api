@@ -6,9 +6,6 @@ namespace Barkfest.Domain.Tests.Entities;
 
 public class PetTests
 {
-    private static Pet BuildPet() =>
-        new Pet(Guid.NewGuid());
-
     // -----------------------------------------------------------------------
     // SetName
     // -----------------------------------------------------------------------
@@ -16,11 +13,11 @@ public class PetTests
     [Fact]
     public void SetName_When_NameIsValid_Sets_TrimmedName()
     {
-        var pet = BuildPet();
+        var pet = new PetBuilder().Build();
 
-        pet.SetName("  Buddy  ");
+        pet.SetName("  Max  ");
 
-        pet.Name.ShouldBe("Buddy");
+        pet.Name.ShouldBe("Max");
     }
 
     [Theory]
@@ -28,7 +25,7 @@ public class PetTests
     [InlineData("   ")]
     public void SetName_When_EmptyOrWhitespace_Throws_DomainException(string name)
     {
-        var pet = BuildPet();
+        var pet = new PetBuilder().Build();
 
         Should.Throw<DomainException>(() => pet.SetName(name))
             .Message.ShouldBe("Name is required.");
@@ -37,7 +34,7 @@ public class PetTests
     [Fact]
     public void SetName_When_ExceedsMaxLength_Throws_DomainException()
     {
-        var pet = BuildPet();
+        var pet = new PetBuilder().Build();
         var longName = new string('X', Pet.NameMaxLength + 1);
 
         Should.Throw<DomainException>(() => pet.SetName(longName))
@@ -51,7 +48,7 @@ public class PetTests
     [Fact]
     public void SetDescription_When_ValueIsValid_Sets_TrimmedDescription()
     {
-        var pet = BuildPet();
+        var pet = new PetBuilder().Build();
 
         pet.SetDescription("  Very good boy  ");
 
@@ -61,7 +58,7 @@ public class PetTests
     [Fact]
     public void SetDescription_When_Null_Sets_Null()
     {
-        var pet = BuildPet();
+        var pet = new PetBuilder().WithDescription("Very good boy").Build();
 
         pet.SetDescription(null);
 
@@ -75,7 +72,7 @@ public class PetTests
     [Fact]
     public void SetDateOfBirth_When_DateIsValid_Sets_Value()
     {
-        var pet = BuildPet();
+        var pet = new PetBuilder().Build();
         var dob = DateOnly.FromDateTime(DateTime.UtcNow.AddYears(-2));
 
         pet.SetDateOfBirth(dob);
@@ -86,7 +83,7 @@ public class PetTests
     [Fact]
     public void SetDateOfBirth_When_DateIsInFuture_Throws_DomainException()
     {
-        var pet = BuildPet();
+        var pet = new PetBuilder().Build();
         var future = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(1));
 
         Should.Throw<DomainException>(() => pet.SetDateOfBirth(future))
@@ -96,7 +93,7 @@ public class PetTests
     [Fact]
     public void SetDateOfBirth_When_Null_Clears_Value()
     {
-        var pet = BuildPet();
+        var pet = new PetBuilder().Build();
         pet.SetDateOfBirth(DateOnly.FromDateTime(DateTime.UtcNow.AddYears(-1)));
 
         pet.SetDateOfBirth(null);
@@ -111,7 +108,7 @@ public class PetTests
     [Fact]
     public void Age_When_DateOfBirthIsNull_Returns_Null()
     {
-        var pet = BuildPet();
+        var pet = new PetBuilder().Build();
 
         pet.Age.ShouldBeNull();
     }
@@ -119,7 +116,7 @@ public class PetTests
     [Fact]
     public void Age_When_DateOfBirthIsSet_Returns_CorrectAge()
     {
-        var pet = BuildPet();
+        var pet = new PetBuilder().Build();
         var dob = DateOnly.FromDateTime(DateTime.UtcNow.AddYears(-3));
         pet.SetDateOfBirth(dob);
 
@@ -129,7 +126,7 @@ public class PetTests
     [Fact]
     public void Age_When_BirthdayHasNotPassedThisYear_Returns_AgeAtLastBirthday()
     {
-        var pet = BuildPet();
+        var pet = new PetBuilder().Build();
         // Born exactly 3 years ago but bump forward 1 day so birthday hasn't passed yet
         var dob = DateOnly.FromDateTime(DateTime.UtcNow.AddYears(-3).AddDays(1));
         pet.SetDateOfBirth(dob);
@@ -145,17 +142,17 @@ public class PetTests
     [Fact]
     public void SetPetType_When_TypeIsValid_Sets_Value()
     {
-        var pet = BuildPet();
+        var pet = new PetBuilder().Build();
 
-        pet.SetPetType(PetType.Dog);
+        pet.SetPetType(PetType.Cat);
 
-        pet.PetType.ShouldBe(PetType.Dog);
+        pet.PetType.ShouldBe(PetType.Cat);
     }
 
     [Fact]
     public void SetPetType_When_Null_Throws_DomainException()
     {
-        var pet = BuildPet();
+        var pet = new PetBuilder().Build();
 
         Should.Throw<DomainException>(() => pet.SetPetType(null!))
             .Message.ShouldBe("Pet type is required.");
@@ -168,7 +165,7 @@ public class PetTests
     [Fact]
     public void SetBreed_When_DogBreedValueAndTypeIsDog_Sets_BreedValue()
     {
-        var pet = BuildPet();
+        var pet = new PetBuilder().Build();
         pet.SetPetType(PetType.Dog);
 
         pet.SetBreed(DogBreed.GoldenRetriever.Value);
@@ -179,7 +176,7 @@ public class PetTests
     [Fact]
     public void SetBreed_When_CatBreedValueAndTypeIsCat_Sets_BreedValue()
     {
-        var pet = BuildPet();
+        var pet = new PetBuilder().Build();
         pet.SetPetType(PetType.Cat);
 
         pet.SetBreed(CatBreed.Siamese.Value);
@@ -191,7 +188,7 @@ public class PetTests
     public void SetBreed_When_DogOnlyBreedValueAndTypeIsCat_Throws_DomainException()
     {
         // DogBreed.SaintBernard = 31, which is beyond CatBreed's range of 29 values.
-        var pet = BuildPet();
+        var pet = new PetBuilder().Build();
         pet.SetPetType(PetType.Cat);
 
         Should.Throw<DomainException>(() => pet.SetBreed(DogBreed.SaintBernard.Value))
@@ -201,7 +198,7 @@ public class PetTests
     [Fact]
     public void SetBreed_When_InvalidValue_Throws_DomainException()
     {
-        var pet = BuildPet();
+        var pet = new PetBuilder().Build();
         pet.SetPetType(PetType.Dog);
 
         Should.Throw<DomainException>(() => pet.SetBreed(9999))
@@ -211,11 +208,11 @@ public class PetTests
     [Fact]
     public void BreedName_When_BreedSet_Returns_ResolvedName()
     {
-        var pet = BuildPet();
+        var pet = new PetBuilder().Build();
         pet.SetPetType(PetType.Dog);
-        pet.SetBreed(DogBreed.Beagle.Value);
+        pet.SetBreed(DogBreed.GoldenRetriever.Value);
 
-        pet.BreedName.ShouldBe(DogBreed.Beagle.Name);
+        pet.BreedName.ShouldBe(DogBreed.GoldenRetriever.Name);
     }
 
     // -----------------------------------------------------------------------
@@ -225,7 +222,7 @@ public class PetTests
     [Fact]
     public void SetFeaturedImage_When_ImageExists_Sets_IsFeaturedImageTrue()
     {
-        var pet = BuildPet();
+        var pet = new PetBuilder().Build();
         var image = new PetImageBuilder().Build();
         pet.AddImage(image);
 
@@ -239,7 +236,7 @@ public class PetTests
     [Fact]
     public void SetFeaturedImage_When_AlreadyFeaturedImageExists_Replaces_Featured()
     {
-        var pet = BuildPet();
+        var pet = new PetBuilder().Build();
         var first = new PetImageBuilder().WithDisplayOrder(0).Build();
         var second = new PetImageBuilder().WithDisplayOrder(1).Build();
         pet.AddImage(first);
@@ -256,7 +253,7 @@ public class PetTests
     [Fact]
     public void SetFeaturedImage_When_ImageNotFound_Throws_DomainException()
     {
-        var pet = BuildPet();
+        var pet = new PetBuilder().Build();
 
         Should.Throw<DomainException>(() => pet.SetFeaturedImage(Guid.NewGuid()))
             .Message.ShouldBe("Image not found.");
@@ -265,7 +262,7 @@ public class PetTests
     [Fact]
     public void FeaturedImage_When_NoImages_Returns_Null()
     {
-        var pet = BuildPet();
+        var pet = new PetBuilder().Build();
 
         pet.FeaturedImage.ShouldBeNull();
     }
@@ -277,7 +274,7 @@ public class PetTests
     [Fact]
     public void AddImage_When_BelowMaxLimit_Adds_Image()
     {
-        var pet = BuildPet();
+        var pet = new PetBuilder().Build();
         var image = new PetImageBuilder().Build();
 
         pet.AddImage(image);
@@ -288,7 +285,7 @@ public class PetTests
     [Fact]
     public void AddImage_When_ExceedsMaxLimit_Throws_DomainException()
     {
-        var pet = BuildPet();
+        var pet = new PetBuilder().Build();
         for (var i = 0; i < Pet.MaxImages; i++)
             pet.AddImage(new PetImageBuilder().WithDisplayOrder(i).Build());
 
@@ -299,7 +296,7 @@ public class PetTests
     [Fact]
     public void AddImage_When_Null_Throws_DomainException()
     {
-        var pet = BuildPet();
+        var pet = new PetBuilder().Build();
 
         Should.Throw<DomainException>(() => pet.AddImage(null!))
             .Message.ShouldBe("Image is required.");
@@ -308,7 +305,7 @@ public class PetTests
     [Fact]
     public void AddImage_When_FirstImage_AutoSets_IsFeaturedImage()
     {
-        var pet = BuildPet();
+        var pet = new PetBuilder().Build();
         var image = new PetImageBuilder().Build();
 
         pet.AddImage(image);
@@ -320,7 +317,7 @@ public class PetTests
     [Fact]
     public void AddImage_When_SecondImage_DoesNotAutoFeature()
     {
-        var pet = BuildPet();
+        var pet = new PetBuilder().Build();
         var first = new PetImageBuilder().WithDisplayOrder(0).Build();
         var second = new PetImageBuilder().WithDisplayOrder(1).Build();
         pet.AddImage(first);
@@ -338,7 +335,7 @@ public class PetTests
     [Fact]
     public void RemoveImage_When_ImageExists_Removes_Image()
     {
-        var pet = BuildPet();
+        var pet = new PetBuilder().Build();
         var image = new PetImageBuilder().Build();
         pet.AddImage(image);
 
@@ -350,7 +347,7 @@ public class PetTests
     [Fact]
     public void RemoveImage_When_IdNotFound_Throws_DomainException()
     {
-        var pet = BuildPet();
+        var pet = new PetBuilder().Build();
 
         Should.Throw<DomainException>(() => pet.RemoveImage(Guid.NewGuid()))
             .Message.ShouldBe("Image not found.");
@@ -363,7 +360,7 @@ public class PetTests
     [Fact]
     public void RemoveImages_When_AllExist_Removes_All()
     {
-        var pet = BuildPet();
+        var pet = new PetBuilder().Build();
         var first = new PetImageBuilder().WithDisplayOrder(0).Build();
         var second = new PetImageBuilder().WithDisplayOrder(1).Build();
         var third = new PetImageBuilder().WithDisplayOrder(2).Build();
@@ -380,7 +377,7 @@ public class PetTests
     [Fact]
     public void RemoveImages_When_AnyNotFound_Throws_DomainException()
     {
-        var pet = BuildPet();
+        var pet = new PetBuilder().Build();
         var image = new PetImageBuilder().Build();
         pet.AddImage(image);
 
@@ -391,7 +388,7 @@ public class PetTests
     [Fact]
     public void RemoveImages_When_FeaturedImageIncluded_FeaturedImage_Becomes_Null()
     {
-        var pet = BuildPet();
+        var pet = new PetBuilder().Build();
         var first = new PetImageBuilder().WithDisplayOrder(0).Build();
         var second = new PetImageBuilder().WithDisplayOrder(1).Build();
         pet.AddImage(first);
@@ -409,7 +406,7 @@ public class PetTests
     [Fact]
     public void NewPet_When_Instantiated_Returns_NonEmptyId()
     {
-        var pet = BuildPet();
+        var pet = new PetBuilder().Build();
 
         pet.Id.ShouldNotBe(Guid.Empty);
     }
@@ -418,7 +415,7 @@ public class PetTests
     public void NewPet_When_Instantiated_Returns_SetOwnerId()
     {
         var ownerId = Guid.NewGuid();
-        var pet = new Pet(ownerId);
+        var pet = Pet.Create(ownerId, "Buddy", PetType.Dog, DogBreed.Beagle.Value);
 
         pet.OwnerId.ShouldBe(ownerId);
     }
@@ -430,7 +427,7 @@ public class PetTests
     [Fact]
     public void IncrementLikes_When_Called_Returns_IncrementedCount()
     {
-        var pet = BuildPet();
+        var pet = new PetBuilder().Build();
 
         pet.IncrementLikes();
 
@@ -440,7 +437,7 @@ public class PetTests
     [Fact]
     public void DecrementLikes_When_LikesIsGreaterThanZero_Returns_DecrementedCount()
     {
-        var pet = BuildPet();
+        var pet = new PetBuilder().Build();
         pet.IncrementLikes();
 
         pet.DecrementLikes();
@@ -451,7 +448,7 @@ public class PetTests
     [Fact]
     public void DecrementLikes_When_LikesIsZero_Returns_Zero()
     {
-        var pet = BuildPet();
+        var pet = new PetBuilder().Build();
 
         pet.DecrementLikes();
 

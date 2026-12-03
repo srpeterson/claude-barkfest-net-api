@@ -12,7 +12,7 @@ public class Pet
     public Guid OwnerId { get; private set; }
     // internal set (not private) so test builders can populate the navigation the way EF
     // would on an Include(p => p.Owner). EF still materialises it; Application/Persistence
-    // cannot set it (separate assemblies). The meaningful invariant is OwnerId, set in the ctor.
+    // cannot set it (separate assemblies). The meaningful invariant is OwnerId, set by Create().
     public Owner Owner { get; internal set; } = null!;
     public string Name { get; private set; } = string.Empty;
     public string? Description { get; private set; }
@@ -31,11 +31,6 @@ public class Pet
 
     private Pet() { }
 
-    public Pet(Guid ownerId)
-    {
-        OwnerId = ownerId;
-    }
-
     public static Pet Create(
         Guid ownerId,
         string name,
@@ -44,7 +39,7 @@ public class Pet
         string? description = null,
         DateOnly? dateOfBirth = null)
     {
-        var pet = new Pet(ownerId);
+        var pet = new Pet { OwnerId = ownerId };
         pet.SetName(name);
         pet.SetPetType(petType);
         pet.SetBreed(breedValue);

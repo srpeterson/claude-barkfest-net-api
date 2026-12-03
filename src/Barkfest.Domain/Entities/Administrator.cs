@@ -15,6 +15,8 @@ public class Administrator
     public string PasswordHash { get; private set; } = string.Empty;
     public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
 
+    private Administrator() { }
+
     public void SetUsername(string username)
     {
         if (string.IsNullOrWhiteSpace(username))

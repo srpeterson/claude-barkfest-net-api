@@ -18,6 +18,8 @@ public class PetImage
     public bool IsFeaturedImage { get; private set; }
     public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
 
+    private PetImage() { }
+
     public static PetImage Create(string blobName, string contentType, int displayOrder)
     {
         var image = new PetImage();

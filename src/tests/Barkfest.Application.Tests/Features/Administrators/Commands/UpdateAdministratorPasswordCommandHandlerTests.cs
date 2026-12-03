@@ -24,9 +24,10 @@ public class UpdateAdministratorPasswordCommandHandlerTests
     [Fact]
     public async Task Handle_When_AdminUpdatesPassword_Updates_AndSaves()
     {
-        var administrator = new Administrator();
-        administrator.SetEmail("target@barkfest.dev");
-        administrator.SetPasswordHash("$2a$11$oldhash");
+        var administrator = new AdministratorBuilder()
+            .WithEmail("target@barkfest.dev")
+            .WithPasswordHash("$2a$11$oldhash")
+            .Build();
         _currentUserService.IsAdmin.Returns(true);
         _administratorRepository.GetByIdAsync(administrator.Id, CancellationToken.None).Returns(administrator);
         _passwordHasher.Hash("newpassword").Returns("$2a$11$newhash");

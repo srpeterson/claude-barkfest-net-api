@@ -24,9 +24,10 @@ public class DeleteAdministratorCommandHandlerTests
     public async Task Handle_When_AdminDeletesOther_Deletes_AndSaves()
     {
         var callerId = Guid.NewGuid();
-        var target = new Administrator();
-        target.SetEmail("target@barkfest.dev");
-        target.SetPasswordHash("$2a$11$hash");
+        var target = new AdministratorBuilder()
+            .WithEmail("target@barkfest.dev")
+            .WithPasswordHash("$2a$11$hash")
+            .Build();
         _currentUserService.IsAdmin.Returns(true);
         _currentUserService.AdminId.Returns((Guid?)callerId);
         _administratorRepository.GetByIdAsync(target.Id, CancellationToken.None).Returns(target);
