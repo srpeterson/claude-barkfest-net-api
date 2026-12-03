@@ -269,7 +269,8 @@ public static class OwnerMappings
 
 - Commands and queries implement `IRequest<TResponse>`
 - Handlers implement `IRequestHandler<TRequest, TResponse>`
-- Pipeline behaviours: `ValidationBehavior` (runs first), `LoggingBehavior`
+- Pipeline behaviours run in registration order (see `AddApplication`): `LoggingBehavior` first
+  (outermost, so requests that fail validation are still logged), then `ValidationBehavior`
 - **Every handler returns `Result<T, Error>`** (CSharpFunctionalExtensions) - see Error Handling.
   A command that creates a resource returns `IRequest<Result<Guid, Error>>`; a command with no
   payload returns `IRequest<Result<Unit, Error>>` (MediatR's `Unit`); a query returns
