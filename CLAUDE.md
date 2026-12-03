@@ -124,8 +124,7 @@ public class Owner
     // ...
 
     // All domain entities expose a static Create() factory that constructs a
-    // fully valid instance in one call. Handlers use Create() - never new Entity()
-    // followed by individual setter calls.
+    // fully valid instance in one call. Field setters are internal to Domain.
     public static Owner Create(string username, string firstName, ...) { ... }
 }
 ```
@@ -133,10 +132,27 @@ public class Owner
 ### Entity factory method rule
 
 All domain entities expose a `static Create(...)` factory method. Handlers that
-create new entity instances must use `Create()` - not `new Entity()` with separate
-setter calls. The setters remain as the validation layer for *mutation* (update
-handlers). `Create()` delegates to the setters, so all validation has a single
-source of truth.
+create new entity instances must use `Create()`. `Create()` delegates to the same
+validation the setters use, so all validation has a single source of truth.
+
+### Entity mutation rule
+
+**Field setters are `internal`.** Code outside `Domain` changes an entity only through
+public methods that represent a single action or a whole update:
+
+| Entity | Public mutation methods |
+|---|---|
+| `Owner` | `Update`, `SetPasswordHash`, `SetIsActive`, `SetIsVisible`, `SetProfileImage`, `RemoveProfileImage`, `SetVerificationToken`, `MarkEmailVerified` |
+| `Pet` | `Update`, `AddImage`, `RemoveImage`, `RemoveImages`, `SetFeaturedImage`, `IncrementLikes`, `DecrementLikes` |
+| `Administrator` | `SetPasswordHash` |
+| `PetImage` | none - images are featured through `Pet` |
+
+- `Update` methods validate every value before assigning any, so a rejected update leaves
+  the entity unchanged.
+- Values that are only valid together are set together (`Pet.SetTypeAndBreed`).
+- A new editable field goes into `Update` (and `Create`), not into a new public setter.
+- Only `Barkfest.Domain.Tests` and `Barkfest.Tests.Common` have `InternalsVisibleTo`
+  access. Do not grant it to other projects.
 
 Every entity's only constructor is a **private** parameterless one, so `Create()` is the
 only way to construct a new entity from outside the class - tests included. EF Core still
@@ -351,7 +367,7 @@ validators, tests, EF Core configuration.
 - `DateOfBirth` - optional `DateOnly`, cannot be in the future
 - `Age` - computed from `DateOfBirth` at runtime, **never stored in the database**
 - `PetType` - required SmartEnum; only `Dog` (1) and `Cat` (2) are valid values
-- `Breed` - stored as `BreedValue` (int) directly on `Pet`; must match `PetType`: Dog → `DogBreed` SmartEnum, Cat → `CatBreed` SmartEnum; `DogBreed.Other` and `CatBreed.Other` are valid values within each species. **The `PetType` → breed-enum fork lives in exactly one place: the `Breed` static helper (`Barkfest.Domain/Enums/Breed.cs`) with `IsValid` / `NameFor` / `ListFor`.** `Pet.SetBreed` validates via `Breed.IsValid`, `Pet.BreedName` resolves via `Breed.NameFor`, and breed listing uses `Breed.ListFor`. Never re-implement the `petType == Dog ? DogBreed : CatBreed` fork at a call site - always go through `Breed`.
+- `Breed` - stored as `BreedValue` (int) directly on `Pet`; must match `PetType`: Dog → `DogBreed` SmartEnum, Cat → `CatBreed` SmartEnum; `DogBreed.Other` and `CatBreed.Other` are valid values within each species. **The `PetType` → breed-enum fork lives in exactly one place: the `Breed` static helper (`Barkfest.Domain/Enums/Breed.cs`) with `IsValid` / `NameFor` / `ListFor`.** `Pet.SetTypeAndBreed` validates via `Breed.IsValid`, `Pet.BreedName` resolves via `Breed.NameFor`, and breed listing uses `Breed.ListFor`. Never re-implement the `petType == Dog ? DogBreed : CatBreed` fork at a call site - always go through `Breed`.
 - `Images` - maximum `Pet.MaxImages` (6) images total; any one can be designated `IsFeaturedImage = true`; only one may be featured at a time; the UI enforces a minimum of 1 image at creation - the API does not enforce this at the endpoint level
 - `Likes` - integer, default `0`, never negative; incremented via `POST /v1/pets/{id}/likes`, decremented via `DELETE /v1/pets/{id}/likes`; both endpoints are public (`[AllowAnonymous]`); decrement silently floors at zero - no exception; the API is intentionally dumb (no uniqueness enforcement); the UI owns liked state via localStorage. **Implementation exception:** the like counters use atomic relative SQL updates (`IPetRepository.IncrementLikesAsync` / `DecrementLikesAsync` via EF Core `ExecuteUpdateAsync`) and intentionally bypass the change tracker and `IUnitOfWork`. This is the one deliberate exception to the "every handler saves via `IUnitOfWork`" convention - a read-modify-write loses updates under concurrent likes. The returned count is advisory (the stored value is always correct)
 

@@ -17,7 +17,7 @@ public class Administrator
 
     private Administrator() { }
 
-    public void SetUsername(string username)
+    internal void SetUsername(string username)
     {
         if (string.IsNullOrWhiteSpace(username))
             throw new DomainException("Username is required.");
@@ -30,7 +30,7 @@ public class Administrator
         Username = trimmed;
     }
 
-    public void SetName(string name)
+    internal void SetName(string name)
     {
         if (string.IsNullOrWhiteSpace(name))
             throw new DomainException("Name is required.");
@@ -43,7 +43,7 @@ public class Administrator
         Name = trimmed;
     }
 
-    public void SetPhoneNumber(string phoneNumber)
+    internal void SetPhoneNumber(string phoneNumber)
     {
         if (string.IsNullOrWhiteSpace(phoneNumber))
             throw new DomainException("Phone number is required.");
@@ -59,7 +59,7 @@ public class Administrator
         PhoneNumber = trimmed;
     }
 
-    public void SetEmail(string email)
+    internal void SetEmail(string email)
     {
         if (string.IsNullOrWhiteSpace(email))
             throw new DomainException("Email is required.");

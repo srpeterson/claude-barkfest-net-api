@@ -63,13 +63,12 @@ public class BrowseRepositoryTests(DatabaseFixture fixture)
         var owner = await SeedOwnerAsync();
         var pet = BuildPet(owner.Id, "Buddy");
 
-        var featured    = BuildImage("pets/1/gallery/featured.jpg",  isFeatured: true);
-        var nonFeatured = BuildImage("pets/1/gallery/extra.jpg",     isFeatured: false);
+        var featured    = BuildImage("pets/1/gallery/featured.jpg");
+        var nonFeatured = BuildImage("pets/1/gallery/extra.jpg");
         pet.AddImage(featured);
 
-        // AddImage sets the first image as featured — manually add second without using AddImage
-        // so we can control IsFeaturedImage independently
-        nonFeatured.UnsetAsFeatured();
+        // AddImage features the first image. The second is added straight to the context;
+        // a new image is not featured.
         _context.Pets.Add(pet);
         _context.Set<PetImage>().Add(nonFeatured);
 
@@ -232,7 +231,7 @@ public class BrowseRepositoryTests(DatabaseFixture fixture)
     private static Pet BuildPetWithFeaturedImage(Guid ownerId, string name, PetType petType, int breedValue)
     {
         var pet   = Pet.Create(ownerId, name, petType, breedValue);
-        var image = BuildImage($"pets/{ownerId}/gallery/{Guid.NewGuid()}.jpg", isFeatured: true);
+        var image = BuildImage($"pets/{ownerId}/gallery/{Guid.NewGuid()}.jpg");
         pet.AddImage(image);
         return pet;
     }
@@ -240,10 +239,6 @@ public class BrowseRepositoryTests(DatabaseFixture fixture)
     private static Pet BuildPet(Guid ownerId, string name)
         => Pet.Create(ownerId, name, PetType.Dog, DogBreed.Beagle.Value);
 
-    private static PetImage BuildImage(string blobName, bool isFeatured)
-    {
-        var image = PetImage.Create(blobName, "image/jpeg", 0);
-        if (!isFeatured) image.UnsetAsFeatured();
-        return image;
-    }
+    private static PetImage BuildImage(string blobName)
+        => PetImage.Create(blobName, "image/jpeg", 0);
 }

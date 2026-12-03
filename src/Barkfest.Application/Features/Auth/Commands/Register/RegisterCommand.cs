@@ -40,18 +40,14 @@ public class RegisterCommandHandler(
         }
 
         var creation = DomainResult.Try(() =>
-        {
-            var owner = Owner.Create(
+            Owner.Create(
                 request.Username,
                 request.FirstName,
                 request.LastName,
                 request.Email,
                 passwordHasher.Hash(request.Password),
-                request.PhoneNumber);
-
-            owner.SetDisplayName(request.DisplayName);
-            return owner;
-        });
+                request.PhoneNumber,
+                request.DisplayName));
 
         if (creation.IsFailure)
             return creation.Error;

@@ -33,7 +33,7 @@ public class Owner
 
     private Owner() { }
 
-    public void SetUsername(string username)
+    internal void SetUsername(string username)
     {
         if (string.IsNullOrWhiteSpace(username))
             throw new DomainException("Username is required.");
@@ -46,7 +46,28 @@ public class Owner
         Username = trimmed;
     }
 
-    public void SetDisplayName(string? displayName)
+    // Replaces every profile field at once. All values are validated before any is
+    // assigned, so a rejected update leaves the owner unchanged.
+    public void Update(
+        string firstName,
+        string lastName,
+        string email,
+        string? phoneNumber,
+        string? displayName)
+    {
+        var validFirstName = ValidFirstName(firstName);
+        var validLastName = ValidLastName(lastName);
+        var validEmail = ValidEmail(email);
+        var validPhoneNumber = ValidPhoneNumber(phoneNumber);
+        SetDisplayName(displayName); // last check - assigns only if valid
+
+        FirstName = validFirstName;
+        LastName = validLastName;
+        Email = validEmail;
+        PhoneNumber = validPhoneNumber;
+    }
+
+    internal void SetDisplayName(string? displayName)
     {
         if (string.IsNullOrWhiteSpace(displayName))
         {
@@ -67,7 +88,15 @@ public class Owner
     public static string Normalize(string displayName) =>
         displayName.Replace(" ", string.Empty).ToLowerInvariant();
 
-    public void SetFirstName(string firstName)
+    internal void SetFirstName(string firstName) => FirstName = ValidFirstName(firstName);
+
+    internal void SetLastName(string lastName) => LastName = ValidLastName(lastName);
+
+    internal void SetEmail(string email) => Email = ValidEmail(email);
+
+    internal void SetPhoneNumber(string? phoneNumber) => PhoneNumber = ValidPhoneNumber(phoneNumber);
+
+    private static string ValidFirstName(string firstName)
     {
         if (string.IsNullOrWhiteSpace(firstName))
             throw new DomainException("First name is required.");
@@ -75,10 +104,10 @@ public class Owner
         if (firstName.Trim().Length > FirstNameMaxLength)
             throw new DomainException($"First name cannot exceed {FirstNameMaxLength} characters.");
 
-        FirstName = firstName.Trim();
+        return firstName.Trim();
     }
 
-    public void SetLastName(string lastName)
+    private static string ValidLastName(string lastName)
     {
         if (string.IsNullOrWhiteSpace(lastName))
             throw new DomainException("Last name is required.");
@@ -86,10 +115,10 @@ public class Owner
         if (lastName.Trim().Length > LastNameMaxLength)
             throw new DomainException($"Last name cannot exceed {LastNameMaxLength} characters.");
 
-        LastName = lastName.Trim();
+        return lastName.Trim();
     }
 
-    public void SetEmail(string email)
+    private static string ValidEmail(string email)
     {
         if (string.IsNullOrWhiteSpace(email))
             throw new DomainException("Email is required.");
@@ -114,16 +143,13 @@ public class Owner
         if (dotIndex <= 0 || dotIndex == domain.Length - 1)
             throw new DomainException("Email must be a valid email address.");
 
-        Email = trimmed;
+        return trimmed;
     }
 
-    public void SetPhoneNumber(string? phoneNumber)
+    private static string? ValidPhoneNumber(string? phoneNumber)
     {
         if (string.IsNullOrWhiteSpace(phoneNumber))
-        {
-            PhoneNumber = null;
-            return;
-        }
+            return null;
 
         var trimmed = phoneNumber.Trim();
 
@@ -133,7 +159,7 @@ public class Owner
         if (!E164PhoneNumber.IsValid(trimmed))
             throw new DomainException("Phone number must be in E.164 format (e.g. +15555555555).");
 
-        PhoneNumber = trimmed;
+        return trimmed;
     }
 
     public void SetPasswordHash(string hash)
@@ -164,7 +190,8 @@ public class Owner
         string lastName,
         string email,
         string passwordHash,
-        string? phoneNumber = null)
+        string? phoneNumber = null,
+        string? displayName = null)
     {
         var owner = new Owner();
         owner.SetUsername(username);
@@ -173,6 +200,7 @@ public class Owner
         owner.SetEmail(email);
         owner.SetPasswordHash(passwordHash);
         owner.SetPhoneNumber(phoneNumber);
+        owner.SetDisplayName(displayName);
         return owner;
     }
 

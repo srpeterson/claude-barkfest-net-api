@@ -42,13 +42,12 @@ public class UpdateOwnerCommandHandler(IOwnerRepository ownerRepository, IUnitOf
         }
 
         var mutation = DomainResult.Try(() =>
-        {
-            owner.SetFirstName(request.FirstName);
-            owner.SetLastName(request.LastName);
-            owner.SetEmail(request.Email);
-            owner.SetPhoneNumber(request.PhoneNumber);
-            owner.SetDisplayName(request.DisplayName);
-        });
+            owner.Update(
+                request.FirstName,
+                request.LastName,
+                request.Email,
+                request.PhoneNumber,
+                request.DisplayName));
 
         if (mutation.IsFailure)
             return mutation.Error;

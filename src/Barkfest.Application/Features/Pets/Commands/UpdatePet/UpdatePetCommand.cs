@@ -32,15 +32,9 @@ public class UpdatePetCommandHandler(IPetRepository petRepository, IUnitOfWork u
 
         var petType = PetType.FromValue(request.PetTypeValue);
 
-        // Lift the domain mutations (setters may throw DomainException) into the railway.
+        // Lift the domain mutation (Update may throw DomainException) into the railway.
         var mutation = DomainResult.Try(() =>
-        {
-            pet.SetName(request.Name);
-            pet.SetDescription(request.Description);
-            pet.SetDateOfBirth(request.DateOfBirth);
-            pet.SetPetType(petType);
-            pet.SetBreed(request.BreedValue);
-        });
+            pet.Update(request.Name, request.Description, request.DateOfBirth, petType, request.BreedValue));
 
         if (mutation.IsFailure)
             return mutation.Error;

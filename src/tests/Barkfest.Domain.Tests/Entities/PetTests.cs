@@ -136,72 +136,58 @@ public class PetTests
     }
 
     // -----------------------------------------------------------------------
-    // SetPetType
+    // SetTypeAndBreed
     // -----------------------------------------------------------------------
 
     [Fact]
-    public void SetPetType_When_TypeIsValid_Sets_Value()
+    public void SetTypeAndBreed_When_CatTypeAndCatBreed_Sets_Both()
     {
         var pet = new PetBuilder().Build();
 
-        pet.SetPetType(PetType.Cat);
+        pet.SetTypeAndBreed(PetType.Cat, CatBreed.Siamese.Value);
 
         pet.PetType.ShouldBe(PetType.Cat);
+        pet.BreedValue.ShouldBe(CatBreed.Siamese.Value);
     }
 
     [Fact]
-    public void SetPetType_When_Null_Throws_DomainException()
+    public void SetTypeAndBreed_When_DogTypeAndDogBreed_Sets_BreedValue()
     {
         var pet = new PetBuilder().Build();
 
-        Should.Throw<DomainException>(() => pet.SetPetType(null!))
-            .Message.ShouldBe("Pet type is required.");
-    }
-
-    // -----------------------------------------------------------------------
-    // SetBreed
-    // -----------------------------------------------------------------------
-
-    [Fact]
-    public void SetBreed_When_DogBreedValueAndTypeIsDog_Sets_BreedValue()
-    {
-        var pet = new PetBuilder().Build();
-        pet.SetPetType(PetType.Dog);
-
-        pet.SetBreed(DogBreed.GoldenRetriever.Value);
+        pet.SetTypeAndBreed(PetType.Dog, DogBreed.GoldenRetriever.Value);
 
         pet.BreedValue.ShouldBe(DogBreed.GoldenRetriever.Value);
     }
 
     [Fact]
-    public void SetBreed_When_CatBreedValueAndTypeIsCat_Sets_BreedValue()
+    public void SetTypeAndBreed_When_TypeIsNull_Throws_DomainException()
     {
         var pet = new PetBuilder().Build();
-        pet.SetPetType(PetType.Cat);
 
-        pet.SetBreed(CatBreed.Siamese.Value);
-
-        pet.BreedValue.ShouldBe(CatBreed.Siamese.Value);
+        Should.Throw<DomainException>(() => pet.SetTypeAndBreed(null!, DogBreed.GoldenRetriever.Value))
+            .Message.ShouldBe("Pet type is required.");
     }
 
     [Fact]
-    public void SetBreed_When_DogOnlyBreedValueAndTypeIsCat_Throws_DomainException()
+    public void SetTypeAndBreed_When_DogOnlyBreedValueAndTypeIsCat_Throws_DomainException()
     {
         // DogBreed.SaintBernard = 31, which is beyond CatBreed's range of 29 values.
         var pet = new PetBuilder().Build();
-        pet.SetPetType(PetType.Cat);
 
-        Should.Throw<DomainException>(() => pet.SetBreed(DogBreed.SaintBernard.Value))
+        Should.Throw<DomainException>(() => pet.SetTypeAndBreed(PetType.Cat, DogBreed.SaintBernard.Value))
             .Message.ShouldBe("Invalid cat breed value.");
+
+        pet.PetType.ShouldBe(PetType.Dog);
+        pet.BreedValue.ShouldBe(DogBreed.Beagle.Value);
     }
 
     [Fact]
-    public void SetBreed_When_InvalidValue_Throws_DomainException()
+    public void SetTypeAndBreed_When_InvalidBreedValue_Throws_DomainException()
     {
         var pet = new PetBuilder().Build();
-        pet.SetPetType(PetType.Dog);
 
-        Should.Throw<DomainException>(() => pet.SetBreed(9999))
+        Should.Throw<DomainException>(() => pet.SetTypeAndBreed(PetType.Dog, 9999))
             .Message.ShouldBe("Invalid dog breed value.");
     }
 
@@ -209,10 +195,62 @@ public class PetTests
     public void BreedName_When_BreedSet_Returns_ResolvedName()
     {
         var pet = new PetBuilder().Build();
-        pet.SetPetType(PetType.Dog);
-        pet.SetBreed(DogBreed.GoldenRetriever.Value);
+
+        pet.SetTypeAndBreed(PetType.Dog, DogBreed.GoldenRetriever.Value);
 
         pet.BreedName.ShouldBe(DogBreed.GoldenRetriever.Name);
+    }
+
+    // -----------------------------------------------------------------------
+    // Update
+    // -----------------------------------------------------------------------
+
+    [Fact]
+    public void Update_When_ValuesAreValid_Sets_AllFields()
+    {
+        var pet = new PetBuilder().Build();
+        var dob = DateOnly.FromDateTime(DateTime.UtcNow.AddYears(-2));
+
+        pet.Update("  Max  ", "  Very good boy  ", dob, PetType.Cat, CatBreed.Siamese.Value);
+
+        pet.Name.ShouldBe("Max");
+        pet.Description.ShouldBe("Very good boy");
+        pet.DateOfBirth.ShouldBe(dob);
+        pet.PetType.ShouldBe(PetType.Cat);
+        pet.BreedValue.ShouldBe(CatBreed.Siamese.Value);
+    }
+
+    [Fact]
+    public void Update_When_BreedIsInvalid_Throws_DomainException()
+    {
+        var pet = new PetBuilder().Build();
+        var dob = DateOnly.FromDateTime(DateTime.UtcNow.AddYears(-2));
+
+        Should.Throw<DomainException>(() =>
+                pet.Update("Max", "Very good boy", dob, PetType.Cat, DogBreed.SaintBernard.Value))
+            .Message.ShouldBe("Invalid cat breed value.");
+
+        // Nothing is assigned when any value is rejected.
+        pet.Name.ShouldBe("Buddy");
+        pet.Description.ShouldBeNull();
+        pet.DateOfBirth.ShouldBeNull();
+        pet.PetType.ShouldBe(PetType.Dog);
+        pet.BreedValue.ShouldBe(DogBreed.Beagle.Value);
+    }
+
+    [Fact]
+    public void Update_When_DateOfBirthIsInFuture_Throws_DomainException()
+    {
+        var pet = new PetBuilder().Build();
+        var future = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(1));
+
+        Should.Throw<DomainException>(() =>
+                pet.Update("Max", "Very good boy", future, PetType.Cat, CatBreed.Siamese.Value))
+            .Message.ShouldBe("Date of birth cannot be in the future.");
+
+        pet.Name.ShouldBe("Buddy");
+        pet.Description.ShouldBeNull();
+        pet.PetType.ShouldBe(PetType.Dog);
     }
 
     // -----------------------------------------------------------------------
