@@ -871,3 +871,29 @@ maintained pets visible and rewards owners for keeping listings fresh.
 
 ---
 
+## Replace `GetByEmailAsync` Uniqueness Checks with `IsEmailAvailableAsync`
+
+**Priority:** Low
+
+**Status:** To do — not started
+
+### What
+Add `IOwnerRepository.IsEmailAvailableAsync(email, excludeOwnerId)`, mirroring
+`IsDisplayNameAvailableAsync`, and use it for the email uniqueness checks in
+`UpdateOwnerCommand` and `RegisterCommand`.
+
+### Why
+Both handlers use `GetByEmailAsync` only to find out whether an email is taken, which loads a
+whole `Owner` to answer a yes/no question.
+
+### Approach (high level)
+- Repository: an existence query on `Owners.Email` that can exclude one owner. Normalise the
+  email (trim, lowercase) inside the repository, as `GetByEmailAsync` already does.
+- `UpdateOwnerCommand`: pass its `OwnerId` as the excluded owner and drop the handler's own
+  email normalisation.
+- `RegisterCommand`: call it with no excluded owner.
+- Consider the same change for the administrator check in `CreateAdministratorCommand`.
+- Tests: update the `RegisterCommand` handler tests that stub `GetByEmailAsync`; add handler
+  and repository tests for the new method.
+
+---

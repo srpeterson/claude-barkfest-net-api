@@ -7,6 +7,78 @@ namespace Barkfest.Domain.Tests.Entities;
 public class OwnerTests
 {
     // -----------------------------------------------------------------------
+    // Create
+    // -----------------------------------------------------------------------
+
+    [Fact]
+    public void Create_When_DisplayNameProvided_Sets_DisplayNameAndNormalizedForm()
+    {
+        var owner = Owner.Create("jdoe", "John", "Doe", "john@example.com", "hash",
+            displayName: "  Cool Pet Dad  ");
+
+        owner.DisplayName.ShouldBe("Cool Pet Dad");
+        owner.DisplayNameNormalized.ShouldBe("coolpetdad");
+    }
+
+    [Fact]
+    public void Create_When_DisplayNameExceedsMaxLength_Throws_DomainException()
+    {
+        var longName = new string('x', Owner.DisplayNameMaxLength + 1);
+
+        Should.Throw<DomainException>(() =>
+                Owner.Create("jdoe", "John", "Doe", "john@example.com", "hash", displayName: longName))
+            .Message.ShouldContain(Owner.DisplayNameMaxLength.ToString());
+    }
+
+    // -----------------------------------------------------------------------
+    // Update
+    // -----------------------------------------------------------------------
+
+    [Fact]
+    public void Update_When_ValuesAreValid_Sets_AllFields()
+    {
+        var owner = new OwnerBuilder().Build();
+
+        owner.Update("  Alice  ", "  Smith  ", "  Alice@Example.COM  ", "+15555550100", "Cool Pet Mum");
+
+        owner.FirstName.ShouldBe("Alice");
+        owner.LastName.ShouldBe("Smith");
+        owner.Email.ShouldBe("alice@example.com");
+        owner.PhoneNumber.ShouldBe("+15555550100");
+        owner.DisplayName.ShouldBe("Cool Pet Mum");
+        owner.DisplayNameNormalized.ShouldBe("coolpetmum");
+    }
+
+    [Fact]
+    public void Update_When_OptionalValuesAreNull_Clears_PhoneNumberAndDisplayName()
+    {
+        var owner = new OwnerBuilder().WithPhoneNumber("+15555550100").WithDisplayName("FurParent").Build();
+
+        owner.Update("Alice", "Smith", "alice@example.com", null, null);
+
+        owner.PhoneNumber.ShouldBeNull();
+        owner.DisplayName.ShouldBeNull();
+        owner.DisplayNameNormalized.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Update_When_DisplayNameExceedsMaxLength_Throws_DomainException()
+    {
+        var owner = new OwnerBuilder().WithEmail("original@example.com").Build();
+        var longName = new string('x', Owner.DisplayNameMaxLength + 1);
+
+        Should.Throw<DomainException>(() =>
+                owner.Update("Alice", "Smith", "alice@example.com", "+15555550100", longName))
+            .Message.ShouldContain(Owner.DisplayNameMaxLength.ToString());
+
+        // The last value is the invalid one - nothing before it may have been assigned.
+        owner.FirstName.ShouldBe("Test");
+        owner.LastName.ShouldBe("Owner");
+        owner.Email.ShouldBe("original@example.com");
+        owner.PhoneNumber.ShouldBeNull();
+    }
+
+    // -----------------------------------------------------------------------
     // SetDisplayName
     // -----------------------------------------------------------------------
 

@@ -88,8 +88,7 @@ public class PetRepositoryTests(DatabaseFixture fixture)
         await _petRepository.AddAsync(pet);
         await _context.SaveChangesAsync();
 
-        pet.SetName("Maxwell");
-        pet.SetDescription("Very good boy");
+        pet.Update("Maxwell", "Very good boy", pet.DateOfBirth, pet.PetType, pet.BreedValue);
         await _petRepository.UpdateAsync(pet);
         await _context.SaveChangesAsync();
 

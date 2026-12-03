@@ -40,50 +40,68 @@ public class Pet
         DateOnly? dateOfBirth = null)
     {
         var pet = new Pet { OwnerId = ownerId };
-        pet.SetName(name);
-        pet.SetPetType(petType);
-        pet.SetBreed(breedValue);
-        pet.SetDescription(description);
-        pet.SetDateOfBirth(dateOfBirth);
+        pet.Update(name, description, dateOfBirth, petType, breedValue);
         return pet;
     }
 
-    public void SetName(string name)
+    // Replaces every editable field at once. All values are validated before any is
+    // assigned, so a rejected update leaves the pet unchanged.
+    public void Update(
+        string name,
+        string? description,
+        DateOnly? dateOfBirth,
+        PetType petType,
+        int breedValue)
     {
-        if (string.IsNullOrWhiteSpace(name))
-            throw new DomainException("Name is required.");
+        var validName = ValidName(name);
+        var validDateOfBirth = ValidDateOfBirth(dateOfBirth);
+        SetTypeAndBreed(petType, breedValue); // last check - validates both before assigning either
 
-        if (name.Trim().Length > NameMaxLength)
-            throw new DomainException($"Name cannot exceed {NameMaxLength} characters.");
-
-        Name = name.Trim();
+        Name = validName;
+        SetDescription(description);
+        DateOfBirth = validDateOfBirth;
     }
 
-    public void SetDescription(string? description) =>
+    internal void SetName(string name) => Name = ValidName(name);
+
+    internal void SetDescription(string? description) =>
         Description = description?.Trim();
 
-    public void SetDateOfBirth(DateOnly? dateOfBirth)
-    {
-        if (dateOfBirth.HasValue && dateOfBirth.Value > DateOnly.FromDateTime(DateTime.UtcNow))
-            throw new DomainException("Date of birth cannot be in the future.");
+    internal void SetDateOfBirth(DateOnly? dateOfBirth) =>
+        DateOfBirth = ValidDateOfBirth(dateOfBirth);
 
-        DateOfBirth = dateOfBirth;
-    }
-
-    public void SetPetType(PetType petType)
+    // Type and breed are only meaningful as a pair, so they are always set together.
+    internal void SetTypeAndBreed(PetType petType, int breedValue)
     {
         if (petType is null)
             throw new DomainException("Pet type is required.");
 
+        if (!Breed.IsValid(petType, breedValue))
+            throw new DomainException($"Invalid {petType.Name.ToLowerInvariant()} breed value.");
+
         PetType = petType;
+        BreedValue = breedValue;
     }
 
-    public void SetBreed(int breedValue)
+    private static string ValidName(string name)
     {
-        if (!Breed.IsValid(PetType, breedValue))
-            throw new DomainException($"Invalid {PetType.Name.ToLowerInvariant()} breed value.");
+        if (string.IsNullOrWhiteSpace(name))
+            throw new DomainException("Name is required.");
 
-        BreedValue = breedValue;
+        var trimmed = name.Trim();
+
+        if (trimmed.Length > NameMaxLength)
+            throw new DomainException($"Name cannot exceed {NameMaxLength} characters.");
+
+        return trimmed;
+    }
+
+    private static DateOnly? ValidDateOfBirth(DateOnly? dateOfBirth)
+    {
+        if (dateOfBirth.HasValue && dateOfBirth.Value > DateOnly.FromDateTime(DateTime.UtcNow))
+            throw new DomainException("Date of birth cannot be in the future.");
+
+        return dateOfBirth;
     }
 
     public void SetFeaturedImage(Guid petImageId)

@@ -88,8 +88,7 @@ public class OwnerRepositoryTests(DatabaseFixture fixture)
         await _ownerRepository.AddAsync(owner);
         await _context.SaveChangesAsync();
 
-        owner.SetFirstName("Janet");
-        owner.SetEmail("janet@example.com");
+        owner.Update("Janet", owner.LastName, "janet@example.com", owner.PhoneNumber, owner.DisplayName);
         await _ownerRepository.UpdateAsync(owner);
         await _context.SaveChangesAsync();
 

@@ -28,7 +28,7 @@ public class PetImage
         return image;
     }
 
-    public void SetImage(string blobName, string contentType)
+    internal void SetImage(string blobName, string contentType)
     {
         if (string.IsNullOrWhiteSpace(blobName))
             throw new DomainException("Blob name is required.");
@@ -43,7 +43,7 @@ public class PetImage
         ContentType = contentType.Trim().ToLowerInvariant();
     }
 
-    public void SetDisplayOrder(int order)
+    internal void SetDisplayOrder(int order)
     {
         if (order < 0)
             throw new DomainException("Display order must be zero or greater.");
@@ -51,7 +51,7 @@ public class PetImage
         DisplayOrder = order;
     }
 
-    public void SetAsFeatured() => IsFeaturedImage = true;
+    internal void SetAsFeatured() => IsFeaturedImage = true;
 
-    public void UnsetAsFeatured() => IsFeaturedImage = false;
+    internal void UnsetAsFeatured() => IsFeaturedImage = false;
 }

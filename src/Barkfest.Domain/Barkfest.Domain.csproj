@@ -7,6 +7,8 @@
   <ItemGroup>
     <!-- Lets test builders populate the internal-set Pet.Owner navigation (see Pet.cs). -->
     <InternalsVisibleTo Include="Barkfest.Tests.Common" />
+    <!-- Lets domain tests exercise the internal field setters directly. -->
+    <InternalsVisibleTo Include="Barkfest.Domain.Tests" />
   </ItemGroup>
 
 </Project>

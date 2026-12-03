@@ -63,9 +63,7 @@ public class OwnerBuilder
 
     public Owner Build()
     {
-        var owner = Owner.Create(_username, _firstName, _lastName, _email, _passwordHash, _phoneNumber);
-        if (_displayName is not null)
-            owner.SetDisplayName(_displayName);
+        var owner = Owner.Create(_username, _firstName, _lastName, _email, _passwordHash, _phoneNumber, _displayName);
         if (_profileImage.HasValue)
             owner.SetProfileImage(_profileImage.Value.BlobName, _profileImage.Value.ContentType);
         return owner;
